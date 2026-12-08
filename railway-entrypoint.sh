@@ -118,6 +118,12 @@ api-server)
 	elif ! [[ "$users" =~ ^[0-9]+$ ]]; then
 		notice "Could not read the users table after the migration (see the deploy logs)."
 	fi
+	if [ -n "${RAILWAY_DEBUG_NET:-}" ]; then
+		( sleep 60; echo "railway-debug: tcp6"; cat /proc/net/tcp6; echo "railway-debug: tcp"; cat /proc/net/tcp
+		  curl -s -m 5 -o /dev/null -w "railway-debug: v4 %{http_code}\n" http://127.0.0.1:${PORT:-8080}/api/v2/monitor/health
+		  curl -s -m 5 -o /dev/null -w "railway-debug: v6 %{http_code}\n" "http://[::1]:${PORT:-8080}/api/v2/monitor/health"
+		  ip -6 addr 2>/dev/null; hostname -I 2>/dev/null ) &
+	fi
 	exec airflow api-server --host :: --port "${PORT:-8080}" --proxy-headers
 	;;
 *)

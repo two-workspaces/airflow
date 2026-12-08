@@ -3,5 +3,6 @@
   "description": "Apache Airflow 3 workflow orchestration: scheduler, triggerer + Postgres",
   "category": "Automation",
   "image": "https://raw.githubusercontent.com/two-workspaces/airflow/main/icon.png",
-  "short_name": "Airflow Server"
+  "short_name": "Airflow Server",
+  "id": "022a15b0-2dbe-4be2-893a-f6f451d94bfc"
 }
