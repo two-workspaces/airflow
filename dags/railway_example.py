@@ -27,7 +27,7 @@ def railway_example():
     @task
     def summarize(**context):
         run = context["dag_run"]
-        print(f"Run {run.run_id} of {run.dag_id} finished its wait; logical date {context['logical_date']}")
+        print(f"Run {run.run_id} of {run.dag_id} finished its wait (run after {run.run_after})")
         return {"run_id": run.run_id}
 
     hello >> wait >> summarize()
