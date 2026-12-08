@@ -78,7 +78,11 @@ fi
 echo "railway: role $ROLE, ${mem_mb:-unlimited} MB memory limit"
 
 # --- Airflow settings from Railway variables --------------------------------------------
-export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="postgresql+psycopg2://${DATABASE_URL#*://}"
+# TCP keepalives and a user timeout: when Postgres is redeployed its old address just vanishes,
+# and without them a component waits on a dead connection for many minutes instead of reconnecting.
+db_opts="keepalives=1&keepalives_idle=20&keepalives_interval=5&keepalives_count=3&tcp_user_timeout=30000&connect_timeout=10"
+case "$DATABASE_URL" in *\?*) db_url="$DATABASE_URL&$db_opts" ;; *) db_url="$DATABASE_URL?$db_opts" ;; esac
+export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="postgresql+psycopg2://${db_url#*://}"
 export AIRFLOW__API__SECRET_KEY="$AIRFLOW_SECRET_KEY"
 export AIRFLOW__API_AUTH__JWT_SECRET="$AIRFLOW_JWT_SECRET"
 export AIRFLOW__CORE__EXECUTION_API_SERVER_URL="http://${AIRFLOW_API_HOST}:${AIRFLOW_API_PORT}/execution/"
