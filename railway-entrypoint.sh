@@ -62,10 +62,11 @@ if [ "$ROLE" = api-server ]; then
 fi
 
 # --- memory ----------------------------------------------------------------------------
+# Measured on Railway (12-08) with page cache: API server 0.28-0.38 GB, Scheduler 0.26-0.48 GB
+# (2-4 task slots), DAG Processor and Triggerer 0.24-0.30 GB; all ran a 30-run load at 0.5 GB.
 case "$ROLE" in
-	api-server) min_mb=700 ;;
-	scheduler) min_mb=450 ;;
-	*) min_mb=250 ;;
+	api-server | scheduler) min_mb=450 ;;
+	*) min_mb=300 ;;
 esac
 min_mb="${MIN_MEMORY_MB:-$min_mb}"
 mem_mb=0
@@ -73,7 +74,7 @@ if [ -r /sys/fs/cgroup/memory.max ] && [[ "$(cat /sys/fs/cgroup/memory.max)" =~ 
 	mem_mb=$(( $(cat /sys/fs/cgroup/memory.max) / 1048576 ))
 fi
 if [ "$mem_mb" -gt 0 ] && [ "${MEMORY_CHECK:-true}" != false ] && [ "$mem_mb" -lt "$min_mb" ]; then
-	notice "The Airflow $ROLE needs at least $min_mb MB of memory and this service has $mem_mb MB. Raise the memory limit in the service's Settings (the Hobby plan allows it), or set MEMORY_CHECK=false to try anyway."
+	notice "The Airflow $ROLE needs at least $min_mb MB of memory and this service has $mem_mb MB. Raise the memory limit in the service's Settings, or set MEMORY_CHECK=false to try anyway."
 fi
 echo "railway: role $ROLE, ${mem_mb:-unlimited} MB memory limit"
 

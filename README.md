@@ -32,7 +32,7 @@
 
 ### Implementation Details
 
-**Sign in.** Wait for the first deploy (the Airflow service migrates the database first, a minute or two), open the Airflow service's domain and log in with `AIRFLOW_ADMIN_USERNAME` and `AIRFLOW_ADMIN_PASSWORD` from its **Variables** tab. Change the password under **Security > Users** afterwards; editing the variable later has no effect.
+**Sign in.** Wait for the first deploy (the Airflow service migrates the database first, a minute or two), open the Airflow service's domain and log in with `AIRFLOW_ADMIN_USERNAME` and `AIRFLOW_ADMIN_PASSWORD` from its **Variables** tab. Change the password under **Security > Users** afterwards; editing the variable later has no effect. For the REST API, get a token with `POST /auth/token` and the same username and password, and send it as `Authorization: Bearer …`.
 
 **Try it.** The template ships a small `railway_example` DAG: a Bash task and a Python task on the Scheduler, and a deferrable sensor on the Triggerer. Unpause and trigger it from the **Dags** page, then open a task to read its log. Set `AIRFLOW_EXAMPLE_DAG=false` to hide it; set `AIRFLOW__CORE__LOAD_EXAMPLES=true` on all four Airflow services for Airflow's own example DAGs.
 
@@ -45,7 +45,7 @@
 
 The other services reference these variables, so deploy all four when Railway offers the staged changes. Python packages your DAGs import must be in the image: the official image ships the common providers (Postgres, MySQL, Amazon, Google, Azure, Snowflake, Slack, HTTP, SSH, SFTP, Docker client, Kubernetes, git and more); for anything else, eject the template repo and add a `RUN pip install …` line to its Dockerfile.
 
-**Memory and parallelism.** Measured at rest: the API server about XXX MB, the Scheduler XXX MB, the DAG Processor XXX MB, the Triggerer XXX MB, Postgres XXX MB. Each task that runs at once adds about 150 MB to the Scheduler, which sizes `AIRFLOW__CORE__PARALLELISM` to its memory limit (2 tasks at 0.75 GB, 4 at 1 GB, more above); set the variable yourself to override. The API server needs 0.75 GB, so this template needs the Hobby plan or above.
+**Memory and parallelism.** Measured on Railway: the API server uses about 0.3-0.4 GB, the Scheduler 0.3-0.5 GB, the DAG Processor and the Triggerer about 0.25-0.3 GB each, and Postgres 0.1-0.25 GB, so the stack sits at roughly 1.3-1.7 GB in total. Every service fits the 0.5 GB per-service limit of the Free and Trial plans: with 0.5 GB the Scheduler runs 2 tasks at once and handled 30 queued runs without trouble. The Scheduler sizes `AIRFLOW__CORE__PARALLELISM` to its memory limit (2 task slots at 0.5 GB, 4 at 1 GB, at most 8), since each running task adds about 150 MB; set the variable yourself to change it, and give the Scheduler more memory for heavy tasks.
 
 **Connections and variables.** Add them in the UI under **Admin**; their secrets are encrypted with the generated Fernet key. Any `AIRFLOW__SECTION__KEY` variable you set on a service overrides Airflow's configuration there, as in Airflow's own docs; set settings that every component reads on all four services.
 
