@@ -126,7 +126,9 @@ api-server)
 		  curl -s -m 5 -o /dev/null -w "railway-debug: own v6 %{http_code}\n" -H "Host: healthcheck.railway.app" -A RailwayHealthCheck/1.0 "http://[$me]:${PORT:-8080}/api/v2/monitor/health"
 		  curl -s -m 5 -D - -o /dev/null -H "Host: healthcheck.railway.app" -A RailwayHealthCheck/1.0 "http://[::1]:${PORT:-8080}/api/v2/monitor/health" | sed 's/^/railway-debug: hdr /' ) &
 	fi
-	exec airflow api-server --host :: --port "${PORT:-8080}" --proxy-headers
+	# An empty host makes asyncio listen on every interface, IPv4 and IPv6 alike; "::" alone
+	# gives an IPv6-only socket, which Railway's healthcheck never reaches.
+	exec airflow api-server --host "" --port "${PORT:-8080}" --proxy-headers
 	;;
 *)
 	echo "railway: waiting for the Airflow service to finish migrating the database"
