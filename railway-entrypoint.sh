@@ -122,7 +122,9 @@ api-server)
 		( sleep 60; echo "railway-debug: tcp6"; cat /proc/net/tcp6; echo "railway-debug: tcp"; cat /proc/net/tcp
 		  curl -s -m 5 -o /dev/null -w "railway-debug: v4 %{http_code}\n" http://127.0.0.1:${PORT:-8080}/api/v2/monitor/health
 		  curl -s -m 5 -o /dev/null -w "railway-debug: v6 %{http_code}\n" "http://[::1]:${PORT:-8080}/api/v2/monitor/health"
-		  ip -6 addr 2>/dev/null; hostname -I 2>/dev/null ) &
+		  me=$(python3 -c "import socket;print([a[4][0] for a in socket.getaddrinfo(socket.gethostname(),None,socket.AF_INET6)][0])" 2>&1); echo "railway-debug: me $me"
+		  curl -s -m 5 -o /dev/null -w "railway-debug: own v6 %{http_code}\n" -H "Host: healthcheck.railway.app" -A RailwayHealthCheck/1.0 "http://[$me]:${PORT:-8080}/api/v2/monitor/health"
+		  curl -s -m 5 -D - -o /dev/null -H "Host: healthcheck.railway.app" -A RailwayHealthCheck/1.0 "http://[::1]:${PORT:-8080}/api/v2/monitor/health" | sed 's/^/railway-debug: hdr /' ) &
 	fi
 	exec airflow api-server --host :: --port "${PORT:-8080}" --proxy-headers
 	;;
