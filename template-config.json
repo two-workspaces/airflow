@@ -1,0 +1,481 @@
+{
+  "services": {
+    "224299e4-92b6-47ea-8b43-e7149595abbb": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/airflow/main/icon.png",
+      "name": "Airflow",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api/v2/monitor/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/airflow",
+        "rootDirectory": null
+      },
+      "variables": {
+        "AIRFLOW_ROLE": {
+          "defaultValue": "api-server",
+          "description": "Which Airflow component this service runs; leave it at api-server.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port the API server listens on; leave it at 8080.",
+          "isOptional": false
+        },
+        "AIRFLOW_ADMIN_USERNAME": {
+          "defaultValue": "admin",
+          "description": "Login of the first admin, created on the first boot only.",
+          "isOptional": false
+        },
+        "AIRFLOW_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the first admin (12+ characters), set on the first boot only: change it in Airflow (Security > Users) afterwards.",
+          "isOptional": false
+        },
+        "AIRFLOW_ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email of the first admin.",
+          "isOptional": false
+        },
+        "AIRFLOW_SECRET_KEY": {
+          "defaultValue": "${{secret(64, \"0123456789abcdef\")}}",
+          "description": "Signs the API server's sessions and the log server's requests. Generated; shared with the other Airflow services.",
+          "isOptional": false
+        },
+        "AIRFLOW_JWT_SECRET": {
+          "defaultValue": "${{secret(64, \"0123456789abcdef\")}}",
+          "description": "Signs the tokens of the UI, the REST API and task workers. Generated; shared with the other Airflow services.",
+          "isOptional": false
+        },
+        "AIRFLOW_FERNET_SEED": {
+          "defaultValue": "${{secret(64, \"0123456789abcdef\")}}",
+          "description": "64 hex characters from which the Fernet key that encrypts connection passwords and variables is made. Generated; never change it, or saved secrets can't be read.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Postgres URL, wired to the bundled Postgres; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_HOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "This service's private address, where task workers reach the Execution API; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_PORT": {
+          "defaultValue": "${{PORT}}",
+          "description": "This service's port; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_BASE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public address of Airflow, with https://. On a custom domain, set it to https://your.domain.",
+          "isOptional": false
+        },
+        "AIRFLOW_EXAMPLE_DAG": {
+          "defaultValue": "true",
+          "description": "Show the template's small railway_example DAG. Set false to hide it.",
+          "isOptional": false
+        },
+        "DAGS_GIT_REPO": {
+          "defaultValue": "",
+          "description": "Optional https:// clone URL of a git repo holding your DAGs; every Airflow service pulls it (each minute) as a DAG bundle.",
+          "isOptional": true
+        },
+        "DAGS_GIT_BRANCH": {
+          "defaultValue": "main",
+          "description": "Branch, tag or commit of DAGS_GIT_REPO to track.",
+          "isOptional": true
+        },
+        "DAGS_GIT_SUBDIR": {
+          "defaultValue": "",
+          "description": "Folder inside the repo that holds the DAGs (empty = the repo root).",
+          "isOptional": true
+        },
+        "DAGS_GIT_TOKEN": {
+          "defaultValue": "",
+          "description": "Access token for a private DAGS_GIT_REPO (a GitHub fine-grained token with read access to its contents).",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot migrates the database before the API server opens; give it time.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {}
+    },
+    "c670b545-905c-4030-adf3-8484df30c877": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/airflow/main/icon.png",
+      "name": "Scheduler",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/opt/airflow/logs"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/airflow",
+        "rootDirectory": null
+      },
+      "variables": {
+        "AIRFLOW_ROLE": {
+          "defaultValue": "scheduler",
+          "description": "Which Airflow component this service runs; leave it at scheduler.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Postgres URL, wired to the bundled Postgres; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_SECRET_KEY": {
+          "defaultValue": "${{Airflow.AIRFLOW_SECRET_KEY}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_JWT_SECRET": {
+          "defaultValue": "${{Airflow.AIRFLOW_JWT_SECRET}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_FERNET_SEED": {
+          "defaultValue": "${{Airflow.AIRFLOW_FERNET_SEED}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_HOST": {
+          "defaultValue": "${{Airflow.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private address of the Airflow service, where task workers reach the Execution API; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_PORT": {
+          "defaultValue": "${{Airflow.PORT}}",
+          "description": "Port of the Airflow service; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_BASE_URL": {
+          "defaultValue": "${{Airflow.AIRFLOW_BASE_URL}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_EXAMPLE_DAG": {
+          "defaultValue": "${{Airflow.AIRFLOW_EXAMPLE_DAG}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "DAGS_GIT_REPO": {
+          "defaultValue": "${{Airflow.DAGS_GIT_REPO}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_BRANCH": {
+          "defaultValue": "${{Airflow.DAGS_GIT_BRANCH}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_SUBDIR": {
+          "defaultValue": "${{Airflow.DAGS_GIT_SUBDIR}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_TOKEN": {
+          "defaultValue": "${{Airflow.DAGS_GIT_TOKEN}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "LOG_RETENTION_DAYS": {
+          "defaultValue": "30",
+          "description": "Task logs older than this many days are deleted from the volume (0 keeps them all).",
+          "isOptional": true
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "4dc4e1ea-c504-434e-962f-43ce14634fd6": {
+          "mountPath": "/opt/airflow/logs"
+        }
+      }
+    },
+    "1f2ad155-d312-44f4-8e3a-3e0cc36d365a": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/airflow/main/icon.png",
+      "name": "DAG Processor",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/airflow",
+        "rootDirectory": null
+      },
+      "variables": {
+        "AIRFLOW_ROLE": {
+          "defaultValue": "dag-processor",
+          "description": "Which Airflow component this service runs; leave it at dag-processor.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Postgres URL, wired to the bundled Postgres; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_SECRET_KEY": {
+          "defaultValue": "${{Airflow.AIRFLOW_SECRET_KEY}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_JWT_SECRET": {
+          "defaultValue": "${{Airflow.AIRFLOW_JWT_SECRET}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_FERNET_SEED": {
+          "defaultValue": "${{Airflow.AIRFLOW_FERNET_SEED}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_HOST": {
+          "defaultValue": "${{Airflow.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private address of the Airflow service, where task workers reach the Execution API; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_PORT": {
+          "defaultValue": "${{Airflow.PORT}}",
+          "description": "Port of the Airflow service; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_BASE_URL": {
+          "defaultValue": "${{Airflow.AIRFLOW_BASE_URL}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_EXAMPLE_DAG": {
+          "defaultValue": "${{Airflow.AIRFLOW_EXAMPLE_DAG}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "DAGS_GIT_REPO": {
+          "defaultValue": "${{Airflow.DAGS_GIT_REPO}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_BRANCH": {
+          "defaultValue": "${{Airflow.DAGS_GIT_BRANCH}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_SUBDIR": {
+          "defaultValue": "${{Airflow.DAGS_GIT_SUBDIR}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_TOKEN": {
+          "defaultValue": "${{Airflow.DAGS_GIT_TOKEN}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {}
+    },
+    "52259788-f503-4b69-ae57-9dcefae7917a": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/airflow/main/icon.png",
+      "name": "Triggerer",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/airflow",
+        "rootDirectory": null
+      },
+      "variables": {
+        "AIRFLOW_ROLE": {
+          "defaultValue": "triggerer",
+          "description": "Which Airflow component this service runs; leave it at triggerer.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Postgres URL, wired to the bundled Postgres; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_SECRET_KEY": {
+          "defaultValue": "${{Airflow.AIRFLOW_SECRET_KEY}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_JWT_SECRET": {
+          "defaultValue": "${{Airflow.AIRFLOW_JWT_SECRET}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_FERNET_SEED": {
+          "defaultValue": "${{Airflow.AIRFLOW_FERNET_SEED}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_HOST": {
+          "defaultValue": "${{Airflow.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private address of the Airflow service, where task workers reach the Execution API; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_API_PORT": {
+          "defaultValue": "${{Airflow.PORT}}",
+          "description": "Port of the Airflow service; leave as is.",
+          "isOptional": false
+        },
+        "AIRFLOW_BASE_URL": {
+          "defaultValue": "${{Airflow.AIRFLOW_BASE_URL}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "AIRFLOW_EXAMPLE_DAG": {
+          "defaultValue": "${{Airflow.AIRFLOW_EXAMPLE_DAG}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": false
+        },
+        "DAGS_GIT_REPO": {
+          "defaultValue": "${{Airflow.DAGS_GIT_REPO}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_BRANCH": {
+          "defaultValue": "${{Airflow.DAGS_GIT_BRANCH}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_SUBDIR": {
+          "defaultValue": "${{Airflow.DAGS_GIT_SUBDIR}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        },
+        "DAGS_GIT_TOKEN": {
+          "defaultValue": "${{Airflow.DAGS_GIT_TOKEN}}",
+          "description": "Same as the Airflow service's; leave the reference.",
+          "isOptional": true
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {}
+    },
+    "a0079b0e-9d42-4b31-89c8-652e16572b8b": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data"
+      },
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:17"
+      },
+      "variables": {
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Location where the database will be initialized",
+          "isOptional": false
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Railway Private Domain Name.",
+          "isOptional": false
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port to connect to Postgres.",
+          "isOptional": false
+        },
+        "PGUSER": {
+          "defaultValue": "${{ POSTGRES_USER }}",
+          "description": "Required variable for Data panel",
+          "isOptional": false
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Required variable for the data panel.",
+          "isOptional": false
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Required variable for Data panel",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "airflow",
+          "description": "Default database created when image is started.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+          "description": "URL to connect to Postgres database.",
+          "isOptional": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "User to connect to Postgres DB",
+          "isOptional": false
+        },
+        "SSL_CERT_DAYS": {
+          "defaultValue": "820",
+          "description": "SSL certificate expiry in days.",
+          "isOptional": true
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "111aa2b5-694d-4f01-a0b8-69c16bcbe4c4": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    }
+  }
+}
